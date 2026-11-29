@@ -480,10 +480,34 @@ async function renderDailyTable(selectedDate) {
                 pd.appendChild(w.firstChild);
             }
         }
+document.getElementById('attendanceDate').addEventListener('change', async ev => {
+    const date = ev.target.value;
+    document.getElementById('message').innerHTML =
+        '<div class="message">جاري تحميل بيانات التاريخ...</div>';
+
+    let loadError = null;
+    try {
+        attendanceRecords = await fetchAttendanceForDate(currentClassId, date);
+    } catch (error) {
+        console.error(error);
+        attendanceRecords = [];
+        loadError = error;
     }
-    document.getElementById('addStudentBtn').addEventListener('click', () => showAddStudentModal(false));
-    document.getElementById('logoutBtn').addEventListener('click', logout);
-    document.getElementById('reportBtn').addEventListener('click', async () => {
+
+    await renderDailyTable(date);
+
+    const message = document.getElementById('message');
+    if (loadError) {
+        message.innerHTML =
+            '<div class="message error">حصل خطأ أثناء تحميل بيانات التاريخ. حاول مرة أخرى.</div>';
+    } else if (attendanceRecords.length === 0) {
+        message.innerHTML =
+            '<div class="message error">لا يوجد تسجيل محفوظ لهذا التاريخ؛ يمكنك التسجيل الآن.</div>';
+    } else {
+        message.innerHTML =
+            '<div class="message success">تم تحميل التسجيل المحفوظ لهذا التاريخ.</div>';
+    }
+});
         viewMode = 'report';
         const e = getTodayDate(), s = getThreeWeeksAgo();
         attendanceRecords = await fetchAttendanceForDateRange(currentClassId, s, e);
