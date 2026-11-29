@@ -569,10 +569,34 @@ async function renderDailyTableAdmin(cid, selectedDate) {
         <div style="background:#f9fafb;padding:15px;border-radius:12px;margin-bottom:20px;"><label for="dailyNameFilterAdmin">🔍 بحث بالاسم:</label><input type="text" id="dailyNameFilterAdmin" placeholder="اكتب جزءاً من الاسم" class="filter-input" oninput="filterDailyTableAdmin(this.value)"></div>
         <div class="dashboard-summary"></div>
         <div class="table-wrapper">
-            <table class="attendance-table">
-                <thead><tr><th>الاسم</th><th>القداس (0/10)</th><th>التناول (0/10)</th><th>حضور الخدمة (0/10)</th><th>السلوك (0-5)</th><th>ملاحظات</th><th>المجموع</th></tr></thead>
-                <tbody id="dailyTableBodyAdmin">${rows}</tbody>
-            </table>
+           document.getElementById('attendanceDateAdmin').addEventListener('change', async ev => {
+    const date = ev.target.value;
+    document.getElementById('message').innerHTML =
+        '<div class="message">جاري تحميل بيانات التاريخ...</div>';
+
+    let loadError = null;
+    try {
+        attendanceRecords = await fetchAttendanceForDate(cid, date);
+    } catch (error) {
+        console.error(error);
+        attendanceRecords = [];
+        loadError = error;
+    }
+
+    await renderDailyTableAdmin(cid, date);
+
+    const message = document.getElementById('message');
+    if (loadError) {
+        message.innerHTML =
+            '<div class="message error">حصل خطأ أثناء تحميل بيانات التاريخ. حاول مرة أخرى.</div>';
+    } else if (attendanceRecords.length === 0) {
+        message.innerHTML =
+            '<div class="message error">لا يوجد تسجيل محفوظ لهذا التاريخ؛ يمكنك التسجيل الآن.</div>';
+    } else {
+        message.innerHTML =
+            '<div class="message success">تم تحميل التسجيل المحفوظ لهذا التاريخ.</div>';
+    }
+});
         </div>
         <button class="save-btn" id="saveAttendanceAdmin">حفظ الحضور</button>
         <div id="message"></div>
