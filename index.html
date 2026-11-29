@@ -180,9 +180,19 @@ async function fetchAttendanceForDateRange(cid, s, e) {
 
 async function fetchAttendanceForDate(cid, date) {
     if (!cid || !students.length) return [];
-    const ids = students.map(x => x.id);
-    const { data, error } = await supabaseClient.from('attendance').select('*').in('student_id', ids).eq('date', date);
-    if (error) { console.error(error); return []; }
+
+    const ids = students.map(student => student.id);
+    const { data, error } = await supabaseClient
+        .from('attendance')
+        .select('*')
+        .in('student_id', ids)
+        .eq('date', date);
+
+    if (error) {
+        console.error('خطأ في جلب الحضور:', error);
+        throw error;
+    }
+
     return data || [];
 }
 
